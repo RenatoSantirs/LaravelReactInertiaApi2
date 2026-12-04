@@ -1,4 +1,4 @@
-FROM php:8.2-apache
+FROM php:8.4-apache
 
 # Dependencias del sistema y extensiones de PHP
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-install pdo pdo_mysql intl zip \
     && rm -rf /var/lib/apt/lists/*
 
-# Node.js 20 (el de apt suele ser demasiado viejo para Vite)
+# Node.js 20
 RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/*
@@ -19,9 +19,9 @@ RUN a2enmod rewrite
 
 WORKDIR /var/www/html
 
-# 1) Dependencias primero: así Docker reutiliza la caché si no cambian
+# 1) Dependencias primero para aprovechar la caché de Docker
 COPY composer.json composer.lock ./
-RUN composer install --no-interaction --prefer-dist --no-scripts --no-autoloader
+RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader
 
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -29,11 +29,17 @@ RUN npm ci
 # 2) Resto del proyecto
 COPY . .
 
-RUN composer dump-autoload --optimize \
-    && npm run build
+# 3) Autoload, entorno temporal para Artisan y compilación de Vite
+RUN rm -f bootstrap/cache/*.php \
+    && composer dump-autoload --optimize \
+    && cp .env.example .env \
+    && php artisan key:generate --force \
+    && SKIP_WAYFINDER=true npm run build \
+    && rm -f .env bootstrap/cache/*.php
 
-# Configuración de Apache (DocumentRoot debe apuntar a /var/www/html/public)
+# Configuración de Apache
 COPY ./docker/apache/000-default.conf /etc/apache2/sites-available/000-default.conf
 
-# Permisos para que Laravel pueda escribir
-RUN chown -R www-data:www-data storage bootstrap/cache
+# Permisos de escritura para Laravel
+RUN mkdir -p /var/www/html/storage /var/www/html/bootstrap/cache \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache

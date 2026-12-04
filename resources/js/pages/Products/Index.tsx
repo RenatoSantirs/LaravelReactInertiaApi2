@@ -82,7 +82,11 @@ export default function Index() {
             </button>
           </form>
 
-          <Link href="/products/create" className="rounded bg-green-500 px-4 py-2 text-white">
+          <Link
+            id="btn-nuevo-producto"
+            href="/products/create"
+            className="rounded bg-green-500 px-4 py-2 text-white"
+          >
             Nuevo
           </Link>
         </div>
@@ -167,9 +171,8 @@ export default function Index() {
             <Link
               key={i}
               href={link.url || '#'}
-              className={`rounded border px-3 py-1 ${
-                link.active ? 'bg-gray-300 font-bold' : ''
-              } ${!link.url ? 'cursor-not-allowed text-gray-400' : ''}`}
+              className={`rounded border px-3 py-1 ${link.active ? 'bg-gray-300 font-bold' : ''
+                } ${!link.url ? 'cursor-not-allowed text-gray-400' : ''}`}
               dangerouslySetInnerHTML={{ __html: link.label }}
             />
           ))}

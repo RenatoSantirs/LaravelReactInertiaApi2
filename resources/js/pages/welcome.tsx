@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 
-const NOMBRE_NEGOCIO = 'Aurea Cosmiatría';
+const NOMBRE_NEGOCIO = 'Aurea Cosmiatría. Todos los derechos reservados.';
 const BOOKING_URL = '/citas/crear';
 const DIRECCION = 'Av. Real 123, Huancayo';
 const EMAIL = 'hola@aureacosmiatria.pe';
@@ -315,6 +315,18 @@ export default function Welcome() {
                                 © {new Date().getFullYear()} {NOMBRE_NEGOCIO}. Todos los derechos reservados.
                             </p>
                         </div>
+                    </div>
+
+                    <div className="border-t border-[#e9dcd7] py-5 text-center text-xs text-[#8a7560]">
+                        Proyecto desarrollado por Renato Santiago ·{' '}
+                        <a
+                            href="https://github.com/RenatoSantirs/RenatoSantirs"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline hover:text-[#a1695f]"
+                        >
+                            Ver portafolio
+                        </a>
                     </div>
                 </footer>
             </div>

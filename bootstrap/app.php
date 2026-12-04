@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->redirectUsersTo('/inicio');
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
         $middleware->api(prepend: [
             EnsureFrontendRequestsAreStateful::class,
@@ -43,7 +44,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // $schedule->command('users:notify-inactive')->daily();
         // si quieres probar cada minuto mientras desarrollas:
         // $schedule->command('users:notify-inactive')->everyMinute();
-    })  
+    })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (UnauthorizedException $e, $request) {
             return response()->json([

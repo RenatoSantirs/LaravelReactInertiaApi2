@@ -1,107 +1,211 @@
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
+
+const ACTIVE = 'cosmetic_tour_active';
+const STEP = 'cosmetic_tour_step';
+
+// ---- pequeño store para que el sidebar se entere del cambio ----
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+const subscribe = (l: () => void) => {
+    listeners.add(l);
+    return () => listeners.delete(l);
+};
+
+export function useTourActivo() {
+    return useSyncExternalStore(
+        subscribe,
+        () => localStorage.getItem(ACTIVE) === 'true',
+        () => false, // SSR
+    );
+}
+
+export function iniciarTutorialManual() {
+    localStorage.removeItem(STEP);
+    localStorage.setItem(ACTIVE, 'true');
+    emit();
+    router.visit('/dashboard');
+}
+
+const terminar = () => {
+    localStorage.removeItem(STEP);
+    localStorage.removeItem(ACTIVE);
+    emit();
+    // si lo cerró estando en el dashboard (que ya se oculta), lo devolvemos al inicio
+    if (window.location.pathname === '/dashboard') router.visit('/inicio');
+};
+
+type Paso = {
+    el: HTMLElement;
+    titulo: string;
+    texto: string;
+    lado: 'top' | 'bottom' | 'left' | 'right';
+    boton: string;
+    bloquear?: boolean;
+    siguiente: () => void;
+    alClick?: () => void;
+};
+
+function mostrar(p: Paso) {
+    let cerrado = false;
+
+    const d = driver({
+        showProgress: false,
+        showButtons: ['next', 'close'],
+        nextBtnText: p.boton,
+        doneBtnText: p.boton,
+        onDestroyed: () => {
+            if (!cerrado) terminar();
+        },
+        steps: [
+            {
+                element: p.el,
+                disableActiveInteraction: p.bloquear ?? false,
+                popover: {
+                    title: p.titulo,
+                    description: p.texto,
+                    side: p.lado,
+                    align: 'center',
+                    onNextClick: () => {
+                        cerrado = true;
+                        p.siguiente();
+                        d.destroy();
+                    },
+                },
+            },
+        ],
+    });
+
+    const clickElemento = () => {
+        cerrado = true;
+        p.alClick?.();
+    };
+    if (p.alClick) p.el.addEventListener('click', clickElemento, { once: true });
+
+    d.drive();
+
+    return () => {
+        cerrado = true;
+        p.el.removeEventListener('click', clickElemento);
+        d.destroy();
+    };
+}
 
 export function useGuidedTour() {
+    const { url } = usePage();
+
     useEffect(() => {
-        // Si el usuario ya completó el tour, no hacemos nada
-        if (localStorage.getItem('cosmetic_tour_done') === 'true') {
-            return;
-        }
+        if (localStorage.getItem(ACTIVE) !== 'true') return; // solo corre si se pulsó "Ver guía"
 
-        const pendingStep = localStorage.getItem('cosmetic_tour_step');
-        const path = window.location.pathname;
+        const paso = localStorage.getItem(STEP); // null | 'tienda' | 'nuevo_producto'
+        const ruta = url.split('?')[0];
+        const limpiezas: Array<() => void> = [];
+        let observer: MutationObserver | null = null;
 
-        // Función para verificar y lanzar el tour cuando el elemento aparezca en el DOM
-        const checkAndRunTour = () => {
-            // PASO 1: En la página de Dashboard
-            if (path.includes('dashboard') && !pendingStep) {
-                const boton = document.querySelector('#btn-reservar-tratamiento');
-                if (boton) {
-                    const driverObj = driver({
-                        showProgress: true,
-                        animate: true,
-                        nextBtnText: 'Siguiente →',
-                        doneBtnText: 'Siguiente →',
-                        steps: [
-                            {
-                                element: '#btn-reservar-tratamiento',
-                                popover: {
-                                    title: '1. Reserva tu tratamiento',
-                                    description: 'Haz clic en "Reserva con S/ 36.00 (30%)" para separar tu cita.',
-                                    side: 'bottom',
-                                    align: 'start',
-                                },
-                            },
-                        ],
-                    });
+        const irAProductos = () => {
+            localStorage.setItem(STEP, 'nuevo_producto');
+            router.visit('/products');
+        };
 
-                    // Si hacen clic en el botón de reserva, guardamos el siguiente paso
-                    boton.addEventListener(
-                        'click',
-                        () => {
-                            localStorage.setItem('cosmetic_tour_step', 'tienda');
-                            driverObj.destroy();
+        const pasoSidebar = () => {
+            const menu =
+                document.getElementById('menu-productos') ??
+                document.querySelector<HTMLElement>('a[href="/products"]');
+
+            if (!menu) {
+                irAProductos();
+                return;
+            }
+            limpiezas.push(
+                mostrar({
+                    el: menu,
+                    titulo: '3. Crear y administrar productos',
+                    texto: 'Entra a "Productos" para crear productos nuevos.',
+                    lado: 'right',
+                    boton: 'Ir a Productos →',
+                    siguiente: irAProductos,
+                    alClick: () => localStorage.setItem(STEP, 'nuevo_producto'),
+                }),
+            );
+        };
+
+        const intentar = (): boolean => {
+            if (ruta === '/dashboard' && !paso) {
+                const el = document.getElementById('dashboard-contenido');
+                if (!el) return false;
+                limpiezas.push(
+                    mostrar({
+                        el,
+                        titulo: '1. Así se vería tu catálogo',
+                        texto: 'Puedes crear tus productos de esta manera como ejemplo.',
+                        lado: 'over',
+                        boton: 'Siguiente →',
+                        bloquear: true,
+                        siguiente: () => {
+                            localStorage.setItem(STEP, 'tienda');
+                            router.visit('/inicio');
                         },
-                        { once: true }
-                    );
-
-                    driverObj.drive();
-                    return true; // Encontrado y ejecutado
-                }
+                    }),
+                );
+                return true;
             }
 
-            // PASO 2: En la página de Inicio o Tienda
-            if (pendingStep === 'tienda') {
-                const tarjeta = document.querySelector('.cuadrado-producto-tienda');
-                if (tarjeta) {
-                    const driverTienda = driver({
-                        showProgress: true,
-                        animate: true,
-                        doneBtnText: '¡Entendido!',
-                        steps: [
-                            {
-                                element: '.cuadrado-producto-tienda',
-                                popover: {
-                                    title: '2. Agrega tus productos',
-                                    description: 'Acá se pueden agregar los productos haciendo clic en cada recuadro.',
-                                    side: 'top',
-                                    align: 'center',
-                                    // Guardamos y finalizamos el tour al hacer clic en "¡Entendido!"
-                                    onPopoverRender: (popover, { config, state }) => {
-                                        const doneButton = popover.footerButtons.querySelector('.driver-popover-next-btn');
-                                        if (doneButton) {
-                                            doneButton.addEventListener('click', () => {
-                                                localStorage.removeItem('cosmetic_tour_step');
-                                                localStorage.setItem('cosmetic_tour_done', 'true');
-                                            }, { once: true });
-                                        }
-                                    }
-                                },
-                            },
-                        ],
-                    });
-
-                    driverTienda.drive();
-                    return true; // Encontrado y ejecutado
-                }
+            if (ruta === '/inicio' && paso === 'tienda') {
+                const el = document.querySelector<HTMLElement>('.cuadrado-producto-tienda');
+                if (!el) return false;
+                limpiezas.push(
+                    mostrar({
+                        el,
+                        titulo: '2. Explora tus productos',
+                        texto: 'En este apartado se compraría sus productos, y para crear ponga siguiente',
+                        lado: 'top',
+                        boton: 'Siguiente →',
+                        siguiente: () => {
+                            const t = setTimeout(pasoSidebar, 200);
+                            limpiezas.push(() => clearTimeout(t));
+                        },
+                    }),
+                );
+                return true;
             }
+
+            if (ruta === '/products' && paso === 'nuevo_producto') {
+                const el =
+                    document.getElementById('btn-nuevo-producto') ??
+                    document.querySelector<HTMLElement>('a[href="/products/create"]');
+                if (!el) return false;
+                limpiezas.push(
+                    mostrar({
+                        el,
+                        titulo: '4. Crea un nuevo producto',
+                        texto: 'Haz clic en "Nuevo" para registrar un producto.',
+                        lado: 'left',
+                        boton: '¡Listo!',
+                        siguiente: terminar,
+                        alClick: terminar,
+                    }),
+                );
+                return true;
+            }
+
             return false;
         };
 
-        // Intentamos ejecutarlo inmediatamente
-        if (checkAndRunTour()) return;
-
-        // Si el DOM aún se está cargando, usamos un observador para dispararlo en cuanto aparezca
-        const observer = new MutationObserver(() => {
-            if (checkAndRunTour()) {
-                observer.disconnect();
+        const timer = setTimeout(() => {
+            if (!intentar()) {
+                observer = new MutationObserver(() => {
+                    if (intentar()) observer?.disconnect();
+                });
+                observer.observe(document.body, { childList: true, subtree: true });
             }
-        });
+        }, 250);
 
-        observer.observe(document.body, { childList: true, subtree: true });
-
-        return () => observer.disconnect();
-    }, []);
+        return () => {
+            clearTimeout(timer);
+            observer?.disconnect();
+            limpiezas.forEach((f) => f());
+        };
+    }, [url]);
 }

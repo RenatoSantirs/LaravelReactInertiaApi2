@@ -15,7 +15,6 @@ import { Link, usePage } from '@inertiajs/react';
 import { BookOpen, Folder, LayoutGrid, Menu, Search } from 'lucide-react';
 import AppLogo from './app-logo';
 import { AppLogoIcon } from '@/components/AppLogoIcon';
-
 const mainNavItems: NavItem[] = [
     {
         title: 'Dashboard',

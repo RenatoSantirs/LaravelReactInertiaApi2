@@ -49,8 +49,9 @@ export default function Dashboard() {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Reserva tu cita" />
 
+
             <div className="min-h-screen bg-[#fcf8f3] p-4 sm:p-8">
-                <div className="mx-auto max-w-6xl">
+                <div id="dashboard-contenido" className="mx-auto max-w-6xl">
                     <header className="mb-10 flex flex-wrap items-end justify-between gap-6">
                         <div>
                             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a1695f]">
@@ -106,7 +107,6 @@ export default function Dashboard() {
                                     </div>
                                     <div className="mt-6">
                                         <Link
-                                            id={index === 0 ? 'btn-reservar-tratamiento' : undefined}
                                             href="/inicio"
                                             className="block rounded-full bg-[#a1695f] px-5 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-[#8d574e]"
                                         >

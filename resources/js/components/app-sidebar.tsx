@@ -7,6 +7,7 @@ import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { BookOpen, Folder, LayoutGrid, ShoppingCart, TvIcon } from 'lucide-react';
 import AppLogo from './app-logo';
+import { useTourActivo } from '@/components/GuidedTour';
 
 interface User {
   id: number;
@@ -16,6 +17,7 @@ interface User {
 }
 
 export function AppSidebar() {
+  const tourActivo = useTourActivo();
   // Obtener usuario desde Inertia
   const page = usePage<{ auth: { user: User } }>();
   const { auth } = page.props;
@@ -32,11 +34,9 @@ export function AppSidebar() {
       icon: LayoutGrid,
       id: 'menu-inicio'
     },
-    {
-      title: 'Dashboard',
-      href: dashboard(),
-      icon: LayoutGrid,
-    },
+    ...(tourActivo
+      ? [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }]
+      : []),
     {
       title: 'Contactos',
       href: '/contacts',
@@ -76,6 +76,7 @@ export function AppSidebar() {
         title: 'Productos',
         href: '/products',
         icon: ShoppingCart,
+        id: "menu-productos"
       },
       {
         title: 'Orders',
@@ -109,7 +110,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link href={dashboard()} prefetch>
+              <Link href="/inicio" prefetch>
                 <AppLogo />
               </Link>
             </SidebarMenuButton>
