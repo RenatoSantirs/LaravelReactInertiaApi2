@@ -1,43 +1,126 @@
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
 import AppLayout from '@/layouts/app-layout';
-import { dashboard } from '@/routes';
-import { type BreadcrumbItem } from '@/types';
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 
-const breadcrumbs: BreadcrumbItem[] = [
+const breadcrumbs = [
     {
         title: 'Dashboard',
-        href: dashboard().url,
+        href: '/dashboard',
+    },
+];
+
+const porcentajeReserva = 30;
+
+const serviciosMock = [
+    {
+        id: 1,
+        nombre: 'Limpieza Facial Profunda',
+        descripcion: 'Tratamiento completo para remover impurezas, puntos negros e hidratar profundamente.',
+        duracion_minutos: 60,
+        precio_oferta: 120,
+    },
+    {
+        id: 2,
+        nombre: 'Masaje Relajante con Aromaterapia',
+        descripcion: 'Sesión antiestrés de cuerpo completo utilizando aceites esenciales naturales.',
+        duracion_minutos: 50,
+        precio_oferta: 100,
+    },
+    {
+        id: 3,
+        nombre: 'Hidratación Capilar Profunda',
+        descripcion: 'Revitaliza tu cabello dañado con un baño de cremas nutritivas y sellado.',
+        duracion_minutos: 45,
+        precio_oferta: 80,
     },
 ];
 
 export default function Dashboard() {
-    const { oferta } = usePage().props as { oferta?: string };
+    const esAdmin = true; // Cambia a false si deseas probar la vista sin privilegios de administrador
+
+    const calcularMontoReserva = (precio: number, porcentaje: number) => {
+        return (precio * porcentaje) / 100;
+    };
+
+    const formatearSoles = (monto: number) => {
+        return `S/ ${monto.toFixed(2)}`;
+    };
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Dashboard" />
+            <Head title="Reserva tu cita" />
 
-            {oferta && (
-                <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
-                    {oferta}
-                </div>
-            )}
+            <div className="min-h-screen bg-[#fcf8f3] p-4 sm:p-8">
+                <div className="mx-auto max-w-6xl">
+                    <header className="mb-10 flex flex-wrap items-end justify-between gap-6">
+                        <div>
+                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a1695f]">
+                                Catálogo de tratamientos
+                            </p>
+                            <h1 className="mt-2 font-serif text-3xl text-[#4d3b38] sm:text-4xl">
+                                Hola, Bienvenida 🌸
+                            </h1>
+                            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#7b6a65]">
+                                Elige tu tratamiento favorito y separa tu hora con solo el {porcentajeReserva}%. El resto
+                                se paga después del tratamiento.
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            <Link
+                                href="/inicio"
+                                className="rounded-full border border-[#e2d3ce] bg-white px-5 py-2 text-sm font-medium text-[#6f5b56] transition hover:border-[#a1695f]"
+                            >
+                                Mis citas
+                            </Link>
+                            {esAdmin && (
+                                <Link
+                                    href="/inicio"
+                                    className="rounded-full border border-[#e2d3ce] bg-white px-5 py-2 text-sm font-medium text-[#6f5b56] transition hover:border-[#a1695f]"
+                                >
+                                    Administrar citas
+                                </Link>
+                            )}
+                        </div>
+                    </header>
 
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                </div>
-                <div className="relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
+                    {serviciosMock.length === 0 ? (
+                        <div className="rounded-3xl border border-[#e9dcd7] bg-white p-12 text-center text-[#7b6a65]">
+                            Próximamente publicaremos nuestros tratamientos.
+                        </div>
+                    ) : (
+                        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                            {serviciosMock.map((servicio, index) => (
+                                <div
+                                    key={servicio.id}
+                                    className="flex flex-col justify-between rounded-3xl border border-[#e9dcd7] bg-white p-6 shadow-sm transition hover:shadow-md"
+                                >
+                                    <div>
+                                        <h3 className="font-serif text-xl text-[#4d3b38]">{servicio.nombre}</h3>
+                                        <p className="mt-2 text-sm leading-relaxed text-[#7b6a65]">
+                                            {servicio.descripcion}
+                                        </p>
+                                        <div className="mt-4 flex items-center gap-2 text-xs font-medium text-[#a1695f]">
+                                            <span>⏱️ {servicio.duracion_minutos} mins</span>
+                                            <span>•</span>
+                                            <span>Precio: {formatearSoles(servicio.precio_oferta)}</span>
+                                        </div>
+                                    </div>
+                                    <div className="mt-6">
+                                        <Link
+                                            id={index === 0 ? 'btn-reservar-tratamiento' : undefined}
+                                            href="/inicio"
+                                            className="block rounded-full bg-[#a1695f] px-5 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-[#8d574e]"
+                                        >
+                                            Reserva con{' '}
+                                            {formatearSoles(
+                                                calcularMontoReserva(servicio.precio_oferta, porcentajeReserva),
+                                            )}{' '}
+                                            ({porcentajeReserva}%)
+                                        </Link>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
         </AppLayout>

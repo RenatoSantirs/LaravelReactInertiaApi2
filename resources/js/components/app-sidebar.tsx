@@ -30,6 +30,7 @@ export function AppSidebar() {
       title: 'Inicio',
       href: '/inicio',
       icon: LayoutGrid,
+      id: 'menu-inicio'
     },
     {
       title: 'Dashboard',
@@ -66,27 +67,27 @@ export function AppSidebar() {
   // Navegación solo para admin / gerente
   const adminNavItems: NavItem[] = isAdminOrGerente
     ? [
-        {
-          title: 'Usuarios',
-          href: '/users',
-          icon: Folder,
-        },
-        {
-          title: 'Productos',
-          href: '/products',
-          icon: ShoppingCart,
-        },
-        {
-          title: 'Orders',
-          href: '/orders',
-          icon: ShoppingCart,
-        },
-        {
-          title: 'Devoluciones',
-          href: '/returns',
-          icon: ShoppingCart,
-        },
-      ]
+      {
+        title: 'Usuarios',
+        href: '/users',
+        icon: Folder,
+      },
+      {
+        title: 'Productos',
+        href: '/products',
+        icon: ShoppingCart,
+      },
+      {
+        title: 'Orders',
+        href: '/orders',
+        icon: ShoppingCart,
+      },
+      {
+        title: 'Devoluciones',
+        href: '/returns',
+        icon: ShoppingCart,
+      },
+    ]
     : [];
 
   const footerNavItems: NavItem[] = [
