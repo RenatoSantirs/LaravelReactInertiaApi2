@@ -2,8 +2,8 @@ FROM php:8.4-apache
 
 # Dependencias del sistema y extensiones de PHP
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        unzip git curl zip ca-certificates libzip-dev libicu-dev \
-    && docker-php-ext-install pdo pdo_mysql intl zip \
+        unzip git curl zip ca-certificates libzip-dev libicu-dev libpq-dev \
+    && docker-php-ext-install pdo pdo_mysql pdo_pgsql intl zip \
     && rm -rf /var/lib/apt/lists/*
 
 # Node.js 20
@@ -43,3 +43,7 @@ COPY ./docker/apache/000-default.conf /etc/apache2/sites-available/000-default.c
 # Permisos de escritura para Laravel
 RUN mkdir -p /var/www/html/storage /var/www/html/bootstrap/cache \
     && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+CMD ["entrypoint.sh"]
