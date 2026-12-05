@@ -1,169 +1,146 @@
+<div align="center">
 
-##Descripción del Proyecto
+# 🛒 Laravel + React + Inertia: Tienda con API REST
 
-Este proyecto es una aplicación web Fullstack desarrollada con Laravel, React e Inertia.js, orientada a la gestión de datos mediante interfaces web y APIs REST, con control de acceso por roles y permisos.
+Aplicación **Fullstack** con control de acceso por roles, API REST y pagos con **Mercado Pago**.
 
-La aplicación implementa un CRUD completo para distintos módulos (Contactos, Alimentos, Streams, Usuarios, etc.), combinando vistas renderizadas con Inertia y endpoints API para consumo externo.
+[![Demo en vivo](https://img.shields.io/badge/🔗_Demo_en_vivo-Render-46E3B7?style=for-the-badge)](https://laravelreactinertiaapi2.onrender.com/)
 
-**Tecnologías Utilizadas**
+![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-06B6D4?logo=tailwindcss&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![Pest](https://img.shields.io/badge/Tests-Pest-F28D1A)
 
-*Backend*
+</div>
 
-Laravel 11
+---
 
-Eloquent ORM
+## 🚀 Demo en vivo
 
-Laravel Sanctum (autenticación para API)
+**👉 https://laravelreactinertiaapi2.onrender.com/**
 
-Spatie Laravel Permission (roles y permisos)
+> ⏳ La primera carga puede tardar ~50 segundos: el plan gratuito de Render "duerme" el servicio por inactividad. Después funciona con normalidad.
 
-Policies y Middlewares
+### 🔑 Credenciales de prueba
 
-API REST
+| Rol | Correo | Contraseña |
+|-----|--------|------------|
+| Admin | `admin1@admin.com` | `123456789` |
+| Gerente | `gerente@gmail.com` | `123456789` |
+| Usuario | `user@gmail.com` | `123456789` |
 
-Validaciones de Request
+### 💳 Pagos (Mercado Pago, modo sandbox)
 
-MySQL / SQLite (según entorno)
+Los pagos son de prueba y **no se cobra dinero real**. En el checkout aparecen dos usuarios de test de Mercado Pago que puedes copiar para completar la compra.
 
-*Frontend*
+---
 
-React
+## ✨ Lo más destacado
 
-Inertia.js
+- 🔐 **Autenticación** con Laravel Sanctum y **roles/permisos** con Spatie Permission
+- 🛡️ **Policies** para autorización a nivel de modelo
+- 🔌 **API REST** con 20 endpoints (`apiResource`, respuestas JSON, validación de requests)
+- 💰 **Tienda con carrito y checkout** integrado con Mercado Pago
+- ⚡ **SPA sin recargas** con React 19 + Inertia.js + TypeScript
+- 🧪 **19 tests con Pest** y CI con **GitHub Actions**
+- 🐳 **Docker** y despliegue en Render + Neon
 
-TypeScript
+---
 
-Tailwind CSS
+## 🧰 Stack tecnológico
 
-*Componentes reutilizables*
+| Capa | Tecnologías |
+|------|-------------|
+| **Backend** | Laravel 12, Eloquent ORM, Sanctum, Spatie Permission, Policies, Middlewares |
+| **Frontend** | React 19, Inertia.js, TypeScript, Tailwind CSS, Vite |
+| **Base de datos** | MySQL / SQLite (local), PostgreSQL en Neon (producción) |
+| **Pagos** | Mercado Pago (Wallet / Checkout Pro) |
+| **Calidad** | Pest, ESLint, GitHub Actions |
+| **DevOps** | Docker, Git / GitHub, Render |
 
-Manejo de formularios y validaciones
+---
 
-Confirmaciones de acciones (delete)
+## 📦 Módulos
 
-DevOps / Herramientas
+CRUD completo para **Contactos, Alimentos, Streams y Usuarios**, con vistas Inertia y endpoints API para consumo externo, además de **carrito, checkout y órdenes**.
 
-Docker
+### Interfaz
+- Diseño responsive con Tailwind CSS
+- Tablas con estilos, estados hover e indicadores visuales (✅ ❌, Online / Offline)
+- Confirmaciones de acciones destructivas (delete)
+- Formularios con validaciones
 
-Git / GitHub
+---
 
-Vite
+## 🧠 Buenas prácticas aplicadas
 
-ESLint
+- Separación de responsabilidades y controladores limpios
+- Controladores Web separados de los de API
+- Policies en lugar de lógica de autorización dentro del controlador
+- Uso de `$fillable` en los modelos
+- Uso correcto de los verbos HTTP
+- Tipado con TypeScript
 
-curl (pruebas de API)
+---
 
-**Funcionalidades Implementadas**
-*Autenticación y Seguridad
+## ⚙️ Instalación local
 
-Sistema de autenticación con Laravel Sanctum
+**Requisitos:** PHP >= 8.2, Composer, Node.js >= 18, npm, MySQL o SQLite.
 
-Protección de rutas mediante middleware auth
+```bash
+git clone https://github.com/RenatoSantirs/LaravelReactInertiaApi2.git
+cd LaravelReactInertiaApi2
 
-Control de acceso basado en roles y permisos
+composer install
+npm install
 
-Policies para autorización a nivel de modelo
+cp .env.example .env
+php artisan key:generate
 
+php artisan migrate --seed
+npm run dev
+php artisan serve
+```
 
-**API REST**
+### Variables de entorno de Mercado Pago
 
-Endpoints RESTful usando apiResource
+```env
+MERCADOPAGO_ACCESS_TOKEN=tu_access_token_de_prueba
+MERCADOPAGO_PUBLIC_KEY=tu_public_key_de_prueba
+```
 
-Métodos GET, POST, PUT, DELETE
+### Tests
 
-Respuestas JSON
+```bash
+php artisan test
+```
 
-Validación de datos
+---
 
-Pruebas con curl
+## 🎯 Objetivo del proyecto
 
-Separación entre controladores Web y API
+Proyecto desarrollado como práctica profesional para consolidar:
 
-**Interfaz de Usuario**
+- Desarrollo Fullstack y arquitectura MVC
+- Integración Laravel + React
+- Creación y consumo de APIs
+- Seguridad y control de accesos
+- Flujo de trabajo con Git
 
-Diseño con Tailwind CSS
+Orientado a demostrar habilidades de nivel **Junior Fullstack** en entornos reales.
 
-Botones interactivos con estados hover
+---
 
-Tablas con alineación y estilos
+## 👨‍💻 Autor
 
-Indicadores visuales (✅ ❌, Online / Offline)
+**Renato Jesus Santiago Sedano**, Junior Backend Developer (Laravel · PHP · React)
 
-Navegación con Inertia.js sin recarga de página
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/renato-santiago-sedano)
+[![Gmail](https://img.shields.io/badge/Gmail-D14836?logo=gmail&logoColor=white)](mailto:renatojesussantiago98@gmail.com)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)](https://github.com/RenatoSantirs)
 
-**Buenas Prácticas**
+## 📬 Contratación
 
-Separación de responsabilidades
-
-Controladores limpios
-
-Uso de Policies en lugar de lógica directa
-
-Uso de fillable en modelos
-
-Uso correcto de HTTP verbs
-
-Tipado con TypeScript
-
-**Pruebas y Calidad**
-
-Linting con ESLint
-
-Build con Vite
-
-Validación de código TypeScript
-
-Pruebas manuales de API con curl
-
-**Objetivo del Proyecto**
-
-Este proyecto fue desarrollado como práctica profesional para consolidar conocimientos en:
-
-Desarrollo Fullstack
-
-Arquitectura MVC
-
-Integración Laravel + React
-
-Consumo y creación de APIs
-
-Seguridad y control de accesos
-
-Flujo de trabajo con Git
-
-Está orientado a demostrar habilidades nivel Junior Fullstack en entornos reales de trabajo.
-
-**Estado del Proyecto**
-
-✔ Funcional
-✔ Estructurado
-✔ Escalable
-✔ Listo para pruebas y extensión
-
-
-##Autor
-
-**Renato Jesus Santiago Sedano**
-* [Linkedin] [www.linkedin.com/in/renato-santiago-sedano]
-
-* [Gmail] [renatojesussantiago98@gmail.com]
-
-
-##Requisitos
-
-PHP >= 8.2
-
-Composer
-
-Laravel CLI
-
-MySQL o SQLite
-
-Node.js >= 18
-
-npm
-
-
-##Contratación
-
-Si desea contratarme puede escribirme en renatojesussantiago98@gmail.com para consultas
+¿Buscas un desarrollador junior Laravel + React? Escríbeme a **renatojesussantiago98@gmail.com**.
