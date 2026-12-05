@@ -95,6 +95,9 @@ export default function Welcome() {
                 className="min-h-screen bg-[#fcf8f3] text-[#4d3b38]"
                 style={{ fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' }}
             >
+                <div className="border-b border-[#e2d3ce] bg-[#f7e8e3] px-4 py-2.5 text-center text-xs font-medium text-[#7b4f47]">
+                    Entorno de demostración (Sandbox): Los pagos se procesan en modo prueba de Mercado Pago. No uses tarjetas reales.
+                </div>
                 <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-6">
                     <Link href="/" className="fuente-titulo text-2xl font-semibold tracking-tight">
                         Aurea <span className="text-[#a1695f]">Cosmiatría</span>
