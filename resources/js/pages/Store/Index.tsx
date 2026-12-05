@@ -1,5 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { iniciarTutorialManual } from '@/components/GuidedTour';
 
 const breadcrumbs = [
@@ -10,6 +10,10 @@ const breadcrumbs = [
 ];
 
 export default function Dashboard({ products }: any) {
+  const { auth } = usePage<{ auth?: { user?: { roles?: string[] } } }>().props;
+  const roles = auth?.user?.roles || [];
+  const isAdminOrGerente = roles.includes('admin') || roles.includes('gerente');
+
   const listaProductos = products?.data ?? [];
 
   const formatearSoles = (monto: number | string) => {
@@ -20,13 +24,15 @@ export default function Dashboard({ products }: any) {
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title="Tienda" />
-      <button
-        type="button"
-        onClick={iniciarTutorialManual}
-        className="rounded-full border border-[#e2d3ce] bg-white px-5 py-2 text-sm font-medium text-[#6f5b56] transition hover:border-[#a1695f]"
-      >
-        ❓ Ver guía
-      </button>
+      {isAdminOrGerente && (
+        <button
+          type="button"
+          onClick={iniciarTutorialManual}
+          className="rounded-full border border-[#e2d3ce] bg-white px-5 py-2 text-sm font-medium text-[#6f5b56] transition hover:border-[#a1695f]"
+        >
+          ❓ Ver guía
+        </button>
+      )}
       <div className="min-h-screen bg-[#fcf8f3] p-4 sm:p-8">
         <div className="mx-auto max-w-6xl">
           <header className="mb-10 flex flex-wrap items-end justify-between gap-6">
