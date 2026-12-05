@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 interface CheckoutProps {
   preferenceId?: string | null;
+  mpPublicKey?: string | null;
 }
 
 const TEST_USERS = [
@@ -21,15 +22,16 @@ const TEST_USERS = [
   },
 ];
 
-export default function Checkout({ preferenceId }: CheckoutProps) {
+export default function Checkout({ preferenceId, mpPublicKey }: CheckoutProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [mpReady, setMpReady] = useState(false);
 
   useEffect(() => {
-    const publicKey = import.meta.env.VITE_MP_PUBLIC_KEY;
-    if (publicKey) {
-      initMercadoPago(publicKey);
+    if (mpPublicKey) {
+      initMercadoPago(mpPublicKey, { locale: 'es-PE' });
+      setMpReady(true);
     }
-  }, []);
+  }, [mpPublicKey]);
 
   const handleCopy = async (text: string, id: string) => {
     try {
@@ -37,7 +39,6 @@ export default function Checkout({ preferenceId }: CheckoutProps) {
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 1600);
     } catch {
-      // Fallback por si el navegador bloquea clipboard en http sin SSL
       const textarea = document.createElement('textarea');
       textarea.value = text;
       document.body.appendChild(textarea);
@@ -62,7 +63,6 @@ export default function Checkout({ preferenceId }: CheckoutProps) {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* Columna izquierda: Botón de pago de Mercado Pago */}
           <div className="lg:col-span-7">
             <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
               <div className="mb-4 flex items-center justify-between border-b border-neutral-200 pb-4 dark:border-neutral-800">
@@ -79,19 +79,22 @@ export default function Checkout({ preferenceId }: CheckoutProps) {
                 </span>
               </div>
 
-              {preferenceId ? (
+              {preferenceId && mpReady ? (
                 <div className="rounded-xl border border-neutral-200/80 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-950/60">
                   <Wallet initialization={{ preferenceId }} />
                 </div>
-              ) : (
+              ) : !preferenceId ? (
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-300">
                   No se recibió un <code className="font-mono">preferenceId</code> válido desde el controlador.
                 </div>
-              )}
+              ) : !mpPublicKey ? (
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-300">
+                  No se recibió la Public Key de Mercado Pago desde el controlador.
+                </div>
+              ) : null}
             </div>
           </div>
 
-          {/* Columna derecha: Usuarios de prueba */}
           <div className="lg:col-span-5">
             <div className="rounded-2xl border border-sky-500/30 bg-sky-500/5 p-6 shadow-sm dark:bg-sky-500/10">
               <div className="mb-3 flex items-center justify-between">

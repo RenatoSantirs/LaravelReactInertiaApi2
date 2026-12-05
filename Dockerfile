@@ -29,6 +29,11 @@ RUN npm ci
 # 2) Resto del proyecto
 COPY . .
 
+# Variable pública de Vite (se incrusta en el JS durante el build)
+ARG VITE_MP_PUBLIC_KEY
+ENV VITE_MP_PUBLIC_KEY=$VITE_MP_PUBLIC_KEY
+RUN echo "VITE_MP_PUBLIC_KEY length: ${#VITE_MP_PUBLIC_KEY}"
+
 # 3) Autoload, entorno temporal para Artisan y compilación de Vite
 RUN rm -f bootstrap/cache/*.php \
     && composer dump-autoload --optimize \

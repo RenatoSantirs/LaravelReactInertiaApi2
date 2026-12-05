@@ -46,6 +46,7 @@ class CheckoutController extends Controller
 
         return inertia('Checkout/Index', [
             'preferenceId' => $preference->id,
+            'mpPublicKey' => config('services.mercadopago.public_key'),
         ]);
     }
     public function success(Request $request)
