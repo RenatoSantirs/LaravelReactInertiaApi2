@@ -80,20 +80,33 @@ class RolePermissionSeeder extends Seeder
 
         $adminUser = User::firstOrCreate(
             ['email' => 'admin1@admin.com'],
-            ['name' => 'admin', 'password' => Hash::make('123456789')]
+            [
+                'name' => 'admin',
+                'password' => Hash::make('123456789'),
+                'email_verified_at' => now(),
+            ]
         );
         $adminUser->syncRoles(['admin']);
 
         $gerenteUser = User::firstOrCreate(
             ['email' => 'gerente@gmail.com'],
-            ['name' => 'gerente', 'password' => Hash::make('123456789')]
+            [
+                'name' => 'gerente',
+                'password' => Hash::make('123456789'),
+                'email_verified_at' => now(),
+            ]
         );
         $gerenteUser->syncRoles(['gerente']);
 
         $normalUser = User::firstOrCreate(
             ['email' => 'user@gmail.com'],
-            ['name' => 'user', 'password' => Hash::make('123456789')]
+            [
+                'name' => 'user',
+                'password' => Hash::make('123456789'),
+                'email_verified_at' => now(),
+            ]
         );
         $normalUser->syncRoles(['user']);
     }
 }
+
