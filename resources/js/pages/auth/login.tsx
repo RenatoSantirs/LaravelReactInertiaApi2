@@ -25,6 +25,24 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                 {({ processing, errors }) => (
                     <>
                         <div className="grid gap-6">
+                            <div className="rounded-lg border bg-muted/40 p-3 text-xs text-muted-foreground">
+                                <Label className="mb-2 block text-xs font-semibold text-foreground">Usuarios de prueba</Label>
+                                <div className="space-y-2">
+                                    <div>
+                                        <p className="font-medium text-foreground">Admin</p>
+                                        <p>Email: admin1@admin.com</p>
+                                        <p>Password: 123456789</p>
+                                    </div>
+                                    <div>
+                                        <p className="font-medium text-foreground">Usuario</p>
+                                        <p>Email: user@gmail.com</p>
+                                        <p>Password: 123456789</p>
+                                    </div>
+                                    <p className="pt-1 text-muted-foreground">
+                                        También puedes registrarte e iniciar sesión con una cuenta nueva para probar.
+                                    </p>
+                                </div>
+                            </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="email">Email address</Label>
                                 <Input
@@ -78,6 +96,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                 Sign up
                             </TextLink>
                         </div>
+
                     </>
                 )}
             </Form>

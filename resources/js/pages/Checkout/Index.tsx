@@ -25,6 +25,7 @@ const TEST_USERS = [
 export default function Checkout({ preferenceId, mpPublicKey }: CheckoutProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [mpReady, setMpReady] = useState(false);
+  const [walletReady, setWalletReady] = useState(false);
 
   useEffect(() => {
     if (mpPublicKey) {
@@ -81,7 +82,16 @@ export default function Checkout({ preferenceId, mpPublicKey }: CheckoutProps) {
 
               {preferenceId && mpReady ? (
                 <div className="rounded-xl border border-neutral-200/80 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-950/60">
-                  <Wallet initialization={{ preferenceId }} />
+                  {!walletReady && (
+                    <div className="mb-3 flex items-center justify-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-400 border-t-transparent" />
+                      Cargando método de pago, espere por favor...
+                    </div>
+                  )}
+                  <Wallet
+                    initialization={{ preferenceId }}
+                    onReady={() => setWalletReady(true)}
+                  />
                 </div>
               ) : !preferenceId ? (
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-300">
@@ -91,7 +101,12 @@ export default function Checkout({ preferenceId, mpPublicKey }: CheckoutProps) {
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-300">
                   No se recibió la Public Key de Mercado Pago desde el controlador.
                 </div>
-              ) : null}
+              ) : (
+                <div className="flex items-center justify-center gap-2 rounded-xl border border-neutral-200/80 p-4 text-sm text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-400 border-t-transparent" />
+                  Preparando el pago, espere por favor...
+                </div>
+              )}
             </div>
           </div>
 
