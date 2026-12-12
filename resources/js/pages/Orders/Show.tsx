@@ -86,8 +86,6 @@ export default function Show() {
 
           <tbody>
             {order.items.map((item) => {
-              const returned = item.returns.length > 0;
-
               return (
                 <tr key={item.id}>
                   <td>{item.product.nombre}</td>

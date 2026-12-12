@@ -35,7 +35,7 @@ export default function Index({ cart, total }: CartPageProps) {
                 </tr>
               </thead>
               <tbody>
-                {cart.map((item: any) => (
+                {cart.map((item) => (
                   <tr key={item.id}>
                     <td className="border p-2">{item.nombre}</td>
                     <td className="border p-2">{item.quantity}</td>

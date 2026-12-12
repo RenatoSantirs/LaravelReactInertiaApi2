@@ -35,7 +35,7 @@ export default function MisCompras({ orders }: MisComprasProps) {
 
           <tbody>
             {orders.data.length > 0 ? (
-              orders.data.map((order: any) => (
+              orders.data.map((order) => (
                 <tr key={order.id}>
                   <td className="border p-2">#{order.id}</td>
                   <td className="border p-2">${order.total}</td>

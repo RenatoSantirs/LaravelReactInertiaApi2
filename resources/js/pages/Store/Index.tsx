@@ -68,7 +68,7 @@ export default function Dashboard({ products }: StoreIndexProps) {
             </div>
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {listaProductos.map((p: any) => (
+              {listaProductos.map((p) => (
                 <Link
                   key={p.id}
                   href={`/store/products/${p.id}`}
