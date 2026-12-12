@@ -1,7 +1,22 @@
 import AppLayout from '@/layouts/app-layout';
 import { Link } from '@inertiajs/react';
 
-export default function MisCompras({ orders }: any) {
+interface OrderRow {
+  id: number;
+  total: number | string;
+  status: string;
+  created_at: string;
+}
+
+interface PaginatedOrders {
+  data: OrderRow[];
+}
+
+interface MisComprasProps {
+  orders: PaginatedOrders;
+}
+
+export default function MisCompras({ orders }: MisComprasProps) {
   return (
     <AppLayout>
       <div className="p-6">

@@ -1,12 +1,17 @@
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 
+interface OrderItemReturnData {
+  quantity: number;
+  amount: number | string;
+}
+
 interface OrderItem {
   id: number;
   quantity: number;
   price: number;
   subtotal: number;
-  returns: any[]; // 👈 agrega esto
+  returns: OrderItemReturnData[];
   product: {
     nombre: string;
   };
@@ -26,6 +31,7 @@ interface Order {
 
 interface OrderProps {
   order: Order;
+  [key: string]: unknown;
 }
 
 export default function Show() {

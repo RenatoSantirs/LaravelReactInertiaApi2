@@ -31,7 +31,7 @@ interface ProductsProps {
 }
 
 export default function Index() {
-  const [preferenceId, setPreferenceId] = useState<string | null>(null);
+  const [preferenceId] = useState<string | null>(null);
   useEffect(() => {
     initMercadoPago(import.meta.env.VITE_MP_PUBLIC_KEY);
   }, []);

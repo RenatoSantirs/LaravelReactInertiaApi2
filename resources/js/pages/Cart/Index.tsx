@@ -1,7 +1,20 @@
 import AppLayout from '@/layouts/app-layout'
 import { Head, Link } from '@inertiajs/react'
 
-export default function Index({ cart, total }: any) {
+interface CartItem {
+  id: number | string
+  nombre: string
+  quantity: number
+  precio: number | string
+  subtotal: number | string
+}
+
+interface CartPageProps {
+  cart: CartItem[]
+  total: number | string
+}
+
+export default function Index({ cart, total }: CartPageProps) {
   return (
     <AppLayout>
       <Head title="Carrito" />

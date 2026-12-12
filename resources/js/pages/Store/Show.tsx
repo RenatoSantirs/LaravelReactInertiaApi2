@@ -1,7 +1,17 @@
 import AppLayout from '@/layouts/app-layout';
 import { useForm } from '@inertiajs/react';
 
-export default function Show({ product }: any) {
+interface StoreShowProps {
+  product: {
+    id: number;
+    nombre: string;
+    descripcion: string | null;
+    precio: number | string;
+    stock: number;
+  };
+}
+
+export default function Show({ product }: StoreShowProps) {
   const { data, setData, post } = useForm({
     product_id: product.id,
     quantity: 1,
@@ -10,7 +20,6 @@ export default function Show({ product }: any) {
   const addToCart = () => {
     post('/cart');
   };
-
   return (
     <AppLayout>
       <div className="p-6 max-w-xl mx-auto">

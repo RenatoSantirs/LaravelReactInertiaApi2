@@ -2,6 +2,20 @@ import AppLayout from '@/layouts/app-layout';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { iniciarTutorialManual } from '@/components/GuidedTour';
 
+interface StoreProduct {
+  id: number;
+  nombre: string;
+  descripcion: string | null;
+  precio: number | string;
+  stock: number;
+}
+
+interface StoreIndexProps {
+  products?: {
+    data?: StoreProduct[];
+  };
+}
+
 const breadcrumbs = [
   {
     title: 'Tienda',
@@ -9,7 +23,7 @@ const breadcrumbs = [
   },
 ];
 
-export default function Dashboard({ products }: any) {
+export default function Dashboard({ products }: StoreIndexProps) {
   const { auth } = usePage<{ auth?: { user?: { roles?: string[] } } }>().props;
   const roles = auth?.user?.roles || [];
   const isAdminOrGerente = roles.includes('admin') || roles.includes('gerente');
@@ -20,7 +34,6 @@ export default function Dashboard({ products }: any) {
     const numero = Number(monto);
     return isNaN(numero) ? `S/ ${monto}` : `S/ ${numero.toFixed(2)}`;
   };
-
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title="Tienda" />

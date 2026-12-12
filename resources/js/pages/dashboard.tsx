@@ -89,7 +89,7 @@ export default function Dashboard() {
                         </div>
                     ) : (
                         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                            {serviciosMock.map((servicio, index) => (
+                            {serviciosMock.map((servicio) => (
                                 <div
                                     key={servicio.id}
                                     className="flex flex-col justify-between rounded-3xl border border-[#e9dcd7] bg-white p-6 shadow-sm transition hover:shadow-md"
